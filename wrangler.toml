@@ -1,0 +1,14 @@
+[name]
+name = "youtube-radio"
+main = "src/index.js"
+compatibility_date = "2026-12-03"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "youtube-radio-db"
+database_id = "c6e13607-52c0-41cc-bbee-9566608670ed"
+migrations_dir = "migrations"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
