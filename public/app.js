@@ -10,6 +10,8 @@ const searchResults=document.querySelector("#search-results");
 const videosEl=document.querySelector("#recent-videos");
 const playerEl=document.querySelector("#player");
 let currentChannelId=null;
+let currentUploadsPlaylist=null;
+let currentChannelTitle="";
 
 async function loadChannels(){
  statusEl.textContent="Consultando API…";
@@ -32,8 +34,19 @@ function renderChannels(channels){
  if(!channels.length){channelsEl.innerHTML='<p class="empty">Todavía no hay canales. Busca uno arriba para agregarlo.</p>';return;}
  for(const channel of channels)channelsEl.append(makeChannelCard(channel,"Reproducir",()=>playChannel(channel)));
 }
+function playVideo(video){
+ if(!currentUploadsPlaylist)return;
+ const frame=document.createElement("iframe");
+ frame.src="https://www.youtube.com/embed/"+encodeURIComponent(video.video_id)+"?autoplay=1&list="+encodeURIComponent(currentUploadsPlaylist);
+ frame.title=video.title+" — "+currentChannelTitle;
+ frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+ frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
+ playerEl.replaceChildren(frame);
+ document.querySelector("#now-playing").textContent=video.title;
+ document.querySelector("#player-help").textContent="Reproduciendo un video de "+currentChannelTitle+". Puedes elegir otro en la lista; YouTube conserva la lista del canal para continuar.";
+}
 async function playChannel(channel){
- currentChannelId=channel.id;
+ currentChannelId=channel.id;currentUploadsPlaylist=null;currentChannelTitle=channel.title;
  document.querySelector("#now-playing").textContent=channel.title;
  document.querySelector("#player-help").textContent="Cargando los videos recientes del canal…";
  videosEl.innerHTML='<p class="empty">Consultando videos…</p>';
@@ -41,22 +54,20 @@ async function playChannel(channel){
  try{
   const response=await fetch(API_BASE+"/api/channels/"+encodeURIComponent(channel.id)+"/videos");
   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudieron cargar los videos.");
+  if(currentChannelId!==channel.id)return;
   if(!data.videos?.length){videosEl.innerHTML='<p class="empty">Este canal no tiene videos públicos disponibles.</p>';document.querySelector("#player-help").textContent="No hay videos disponibles para reproducir.";return;}
-  const frame=document.createElement("iframe");
-  frame.src="https://www.youtube.com/embed/videoseries?list="+encodeURIComponent(data.uploads_playlist_id)+"&autoplay=1";
-  frame.title="Videos de "+channel.title;frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
-  playerEl.replaceChildren(frame);
-  document.querySelector("#player-help").textContent="Reproducción de la lista de videos del canal. YouTube continuará con los siguientes videos cuando termine cada uno.";
+  currentUploadsPlaylist=data.uploads_playlist_id;
+  document.querySelector("#player-help").textContent="Selecciona cualquier video de la lista para reproducirlo. Al terminar, YouTube puede continuar con los siguientes videos del canal.";
   videosEl.replaceChildren();
   for(const video of data.videos){
-   const item=document.createElement("div");item.className="video-item";
+   const item=document.createElement("button");item.type="button";item.className="video-item";item.addEventListener("click",()=>playVideo(video));
    const thumb=document.createElement("img");thumb.src=video.thumbnail_url||"";thumb.alt="";thumb.loading="lazy";
    const info=document.createElement("span");info.className="video-info";
    const title=document.createElement("strong");title.textContent=video.title;
    const date=document.createElement("small");date.textContent=video.published_at?new Date(video.published_at).toLocaleDateString("es-EC"):"";
    info.append(title,date);item.append(thumb,info);videosEl.append(item);
   }
+  playVideo(data.videos[0]);
  }catch(error){videosEl.innerHTML='<p class="empty"></p>';videosEl.firstChild.textContent=error.message;document.querySelector("#player-help").textContent="No se pudo iniciar la lista de reproducción.";}
 }
 async function searchYouTube(event){
