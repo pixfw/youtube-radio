@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="YouTube Radio: organiza y reproduce tus canales favoritos.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/style.css">
+  <title>YouTube Radio</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="YouTube Radio inicio"><span class="brand-mark">▶</span> YouTube Radio</a>
+    <span class="status" id="api-status">Conectando…</span>
+  </header>
+  <main class="layout">
+    <section class="intro">
+      <p class="eyebrow">TU CONTENIDO, EN UN SOLO LUGAR</p>
+      <h1>Escucha lo que<br><span>te interesa.</span></h1>
+      <p class="subtitle">Una biblioteca sencilla para descubrir y organizar canales.</p>
+    </section>
+    <section class="library">
+      <div class="section-heading">
+        <div><p class="eyebrow">BIBLIOTECA</p><h2>Mis canales</h2></div>
+        <button id="refresh-button" class="secondary" type="button">Actualizar</button>
+      </div>
+      <div id="channels" class="channels">
+        <p class="empty">Cargando canales…</p>
+      </div>
+    </section>
+    <section class="player-panel">
+      <div class="player-copy"><p class="eyebrow">REPRODUCTOR</p><h2 id="now-playing">Nada reproduciéndose</h2><p id="player-help">Selecciona un canal para abrir su contenido en el reproductor oficial de YouTube.</p></div>
+      <div id="player" class="player-placeholder">▶</div>
+    </section>
+  </main>
+  <footer>YouTube Radio · Reproducción mediante el reproductor oficial de YouTube.</footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
