@@ -1,6 +1,6 @@
 # YouTube Radio
 
-Aplicación web para organizar y reproducir contenido de canales públicos de YouTube mediante el reproductor oficial de YouTube.
+Aplicación web para organizar y reproducir contenido de canales públicos de YouTube mediante el reproductor de YouTube.
 
 ## Arquitectura inicial
 
